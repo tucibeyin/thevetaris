@@ -223,8 +223,52 @@ if (modal) {
     };
 }
 
+let modalGalleryImages = [];
+let modalGalleryIndex = 0;
+
 function openModal(product) {
-    document.getElementById('modal-image').src = product.image;
+    const images = (Array.isArray(product.images) && product.images.length > 0)
+        ? product.images
+        : (product.image ? [product.image] : []);
+    modalGalleryImages = images;
+    modalGalleryIndex = 0;
+
+    const modalImg = document.getElementById('modal-image');
+    const prevBtn = document.getElementById('modal-prev');
+    const nextBtn = document.getElementById('modal-next');
+    const counter = document.getElementById('modal-counter');
+
+    modalImg.src = modalGalleryImages[0] || '/images/placeholder.png';
+
+    if (modalGalleryImages.length > 1) {
+        if (prevBtn) {
+            prevBtn.style.display = 'flex';
+            prevBtn.onclick = (e) => {
+                e.stopPropagation();
+                modalGalleryIndex = (modalGalleryIndex - 1 + modalGalleryImages.length) % modalGalleryImages.length;
+                modalImg.src = modalGalleryImages[modalGalleryIndex];
+                if (counter) counter.innerText = `${modalGalleryIndex + 1} / ${modalGalleryImages.length}`;
+            };
+        }
+        if (nextBtn) {
+            nextBtn.style.display = 'flex';
+            nextBtn.onclick = (e) => {
+                e.stopPropagation();
+                modalGalleryIndex = (modalGalleryIndex + 1) % modalGalleryImages.length;
+                modalImg.src = modalGalleryImages[modalGalleryIndex];
+                if (counter) counter.innerText = `${modalGalleryIndex + 1} / ${modalGalleryImages.length}`;
+            };
+        }
+        if (counter) {
+            counter.style.display = 'block';
+            counter.innerText = `1 / ${modalGalleryImages.length}`;
+        }
+    } else {
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+        if (counter) counter.style.display = 'none';
+    }
+
     document.getElementById('modal-title').innerText = product.name;
     document.getElementById('modal-category').innerText = product.category;
     document.getElementById('modal-price').innerText = product.price.toFixed(2) + ' ₺';

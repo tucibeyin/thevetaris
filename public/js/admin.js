@@ -111,7 +111,10 @@ window.openEditProduct = (id) => {
     document.getElementById('pPrice').value = p.price;
     document.getElementById('pStock').value = p.stock || 0;
     document.getElementById('pCategory').value = p.category;
-    document.getElementById('pImage').value = p.image;
+    document.getElementById('pImage').value = p.image || '';
+    const imagesVal = Array.isArray(p.images) ? p.images.join('\n') : (p.images || '');
+    document.getElementById('pImages').value = imagesVal;
+    document.getElementById('pVideo').value = p.video || '';
     document.getElementById('pDesc').value = p.description;
     document.getElementById('pActive').checked = p.is_active;
 
@@ -140,12 +143,19 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const id = document.getElementById('productId').value;
+    const rawImages = document.getElementById('pImages').value;
+    const imagesList = rawImages
+        ? rawImages.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
+        : [];
+
     const data = {
         name: document.getElementById('pName').value,
         price: parseFloat(document.getElementById('pPrice').value),
         stock: parseInt(document.getElementById('pStock').value) || 0,
         category: document.getElementById('pCategory').value,
         image: document.getElementById('pImage').value,
+        images: imagesList,
+        video: document.getElementById('pVideo').value.trim() || null,
         description: document.getElementById('pDesc').value,
         is_active: document.getElementById('pActive').checked
     };

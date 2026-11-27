@@ -110,9 +110,11 @@ def init_db():
             );
         """)
         
-        # Check/Add is_admin column if it doesn't exist (for migration)
+        # Check/Add columns if they don't exist (migrations)
         try:
             cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;")
+            cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT[];")
+            cur.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS video VARCHAR(255);")
         except Exception as e:
             print(f"Notice: Could not alter table (might already exist or other issue): {e}")
 
@@ -352,9 +354,11 @@ def create_product(data):
     
     try:
         cur = conn.cursor(cursor_factory=RealDictCursor)
+        images = data.get('images', [])
+        video = data.get('video', None)
         cur.execute("""
-            INSERT INTO products (name, price, image, description, category, stock, is_active)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO products (name, price, image, description, category, stock, is_active, images, video)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING *
         """, (
             data.get('name'),
@@ -363,7 +367,9 @@ def create_product(data):
             data.get('description', ''),
             data.get('category', 'General'),
             data.get('stock', 0),
-            data.get('is_active', True)
+            data.get('is_active', True),
+            images if isinstance(images, list) else [],
+            video
         ))
         product = cur.fetchone()
         conn.commit()
@@ -383,12 +389,14 @@ def update_product(product_id, data):
     try:
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
-        # Build dynamic query
+        # Whitelisted keys to prevent SQL injection
+        allowed_keys = {'name', 'price', 'image', 'description', 'category', 'stock', 'is_active', 'images', 'video'}
         fields = []
         values = []
         for key, value in data.items():
-            fields.append(f"{key} = %s")
-            values.append(value)
+            if key in allowed_keys:
+                fields.append(f"{key} = %s")
+                values.append(value)
         
         if not fields:
             return None # Nothing to update

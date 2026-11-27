@@ -22,6 +22,12 @@
             align-items: start;
         }
 
+        .product-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
         .product-detail-image-wrap {
             background: var(--white);
             border-radius: var(--border-radius);
@@ -31,6 +37,8 @@
             align-items: center;
             justify-content: center;
             min-height: 380px;
+            position: relative;
+            overflow: hidden;
         }
 
         .product-detail-image-wrap img {
@@ -38,6 +46,154 @@
             max-height: 420px;
             object-fit: contain;
             border-radius: 8px;
+            transition: opacity 0.25s ease;
+        }
+
+        .gallery-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            z-index: 5;
+        }
+
+        .gallery-prev {
+            left: 14px;
+        }
+
+        .gallery-next {
+            right: 14px;
+        }
+
+        .gallery-arrow:hover {
+            background: var(--primary-color);
+            color: #fff;
+            transform: translateY(-50%) scale(1.08);
+            box-shadow: 0 6px 18px rgba(56, 124, 68, 0.35);
+        }
+
+        .gallery-counter {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .gallery-thumbnails {
+            display: none;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 6px 2px;
+            scroll-behavior: smooth;
+        }
+
+        .gallery-thumb {
+            flex: 0 0 70px;
+            height: 70px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background: var(--white);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            padding: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .gallery-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .gallery-thumb:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .gallery-thumb.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(56, 124, 68, 0.3);
+            transform: scale(1.04);
+        }
+
+        /* Video Section */
+        .product-video-section {
+            margin-top: 5rem;
+            padding: 3rem 2rem;
+            background: #fff;
+            border-radius: 24px;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+
+        .product-video-header {
+            margin-bottom: 2rem;
+        }
+
+        .product-video-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-video-header p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .product-video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+            background: #000;
+        }
+
+        .product-video-wrapper video {
+            width: 100%;
+            display: block;
+            max-height: 520px;
+            outline: none;
+        }
+
+        @media (max-width: 768px) {
+            .product-video-section {
+                padding: 2rem 1rem;
+                margin-top: 3rem;
+            }
+            .product-video-header h2 {
+                font-size: 1.4rem;
+            }
         }
 
         .product-detail-info {
@@ -271,9 +427,19 @@
         <div id="product-detail" style="display:none;">
             <div class="product-detail-grid">
 
-                <!-- Image -->
-                <div class="product-detail-image-wrap">
-                    <img id="product-image" src="" alt="">
+                <!-- Product Gallery Slider -->
+                <div class="product-gallery">
+                    <div class="product-detail-image-wrap">
+                        <img id="product-image" src="" alt="">
+                        <button id="gallery-prev" class="gallery-arrow gallery-prev" aria-label="Önceki Görsel">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button id="gallery-next" class="gallery-arrow gallery-next" aria-label="Sonraki Görsel">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <div id="gallery-counter" class="gallery-counter">1 / 1</div>
+                    </div>
+                    <div id="gallery-thumbnails" class="gallery-thumbnails"></div>
                 </div>
 
                 <!-- Info -->
@@ -293,6 +459,20 @@
                     </div>
                 </div>
 
+            </div>
+
+            <!-- Product Video Section -->
+            <div id="product-video-section" class="product-video-section" style="display:none;">
+                <div class="product-video-header">
+                    <h2><i class="fas fa-play-circle"></i> Ürün Tanıtım Videosu</h2>
+                    <p>Vetaris uzmanlığıyla geliştirilen formülün detaylı tanıtımı.</p>
+                </div>
+                <div class="product-video-wrapper">
+                    <video id="product-video" controls playsinline preload="metadata">
+                        <source id="product-video-source" src="" type="video/mp4">
+                        Tarayıcınız video etiketini desteklemiyor.
+                    </video>
+                </div>
             </div>
         </div>
 
@@ -357,11 +537,15 @@
                 document.title = `${product.name} - Vetaris`;
 
                 // Populate fields
-                document.getElementById('product-image').src = product.image;
-                document.getElementById('product-image').alt = product.name;
                 document.getElementById('product-name').innerText = product.name;
                 document.getElementById('product-category').innerText = product.category;
                 document.getElementById('product-price').innerText = product.price.toFixed(2) + ' ₺';
+
+                // Initialize Gallery
+                initGallery(product.images, product.image, product.name);
+
+                // Initialize Video
+                initProductVideo(product.video);
 
                 // Render description as Markdown
                 const descEl = document.getElementById('product-description');
@@ -394,6 +578,132 @@
         function showError() {
             document.getElementById('product-loading').style.display = 'none';
             document.getElementById('product-error').style.display = 'block';
+        }
+
+        // --- Gallery Slider Logic ---
+        let galleryImages = [];
+        let currentImageIndex = 0;
+
+        function initGallery(images, fallbackImage, productName) {
+            galleryImages = (Array.isArray(images) && images.length > 0)
+                ? images
+                : (fallbackImage ? [fallbackImage] : []);
+
+            currentImageIndex = 0;
+            const mainImg = document.getElementById('product-image');
+            const prevBtn = document.getElementById('gallery-prev');
+            const nextBtn = document.getElementById('gallery-next');
+            const counter = document.getElementById('gallery-counter');
+            const thumbsContainer = document.getElementById('gallery-thumbnails');
+
+            if (!galleryImages || galleryImages.length === 0) {
+                mainImg.src = '/images/placeholder.png';
+                mainImg.alt = productName || '';
+                return;
+            }
+
+            if (galleryImages.length <= 1) {
+                if (prevBtn) prevBtn.style.display = 'none';
+                if (nextBtn) nextBtn.style.display = 'none';
+                if (counter) counter.style.display = 'none';
+                if (thumbsContainer) thumbsContainer.style.display = 'none';
+                mainImg.src = galleryImages[0];
+                mainImg.alt = productName || '';
+                return;
+            }
+
+            // Multiple images: show controls
+            if (prevBtn) prevBtn.style.display = 'flex';
+            if (nextBtn) nextBtn.style.display = 'flex';
+            if (counter) counter.style.display = 'block';
+            if (thumbsContainer) thumbsContainer.style.display = 'flex';
+
+            thumbsContainer.innerHTML = '';
+            galleryImages.forEach((imgUrl, idx) => {
+                const thumb = document.createElement('button');
+                thumb.type = 'button';
+                thumb.className = `gallery-thumb ${idx === 0 ? 'active' : ''}`;
+                thumb.innerHTML = `<img src="${imgUrl}" alt="${productName} ${idx + 1}">`;
+                thumb.onclick = () => setGalleryIndex(idx);
+                thumbsContainer.appendChild(thumb);
+            });
+
+            setGalleryIndex(0);
+
+            prevBtn.onclick = (e) => {
+                e.preventDefault();
+                setGalleryIndex((currentImageIndex - 1 + galleryImages.length) % galleryImages.length);
+            };
+
+            nextBtn.onclick = (e) => {
+                e.preventDefault();
+                setGalleryIndex((currentImageIndex + 1) % galleryImages.length);
+            };
+
+            // Keyboard navigation
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    setGalleryIndex((currentImageIndex - 1 + galleryImages.length) % galleryImages.length);
+                } else if (e.key === 'ArrowRight') {
+                    setGalleryIndex((currentImageIndex + 1) % galleryImages.length);
+                }
+            });
+
+            // Touch swipe support on mobile
+            let touchStartX = 0;
+            const wrap = document.querySelector('.product-detail-image-wrap');
+            if (wrap) {
+                wrap.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                wrap.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].screenX - touchStartX;
+                    if (Math.abs(diff) > 40) {
+                        if (diff > 0) {
+                            setGalleryIndex((currentImageIndex - 1 + galleryImages.length) % galleryImages.length);
+                        } else {
+                            setGalleryIndex((currentImageIndex + 1) % galleryImages.length);
+                        }
+                    }
+                }, { passive: true });
+            }
+        }
+
+        function setGalleryIndex(idx) {
+            currentImageIndex = idx;
+            const mainImg = document.getElementById('product-image');
+            const counter = document.getElementById('gallery-counter');
+            const thumbs = document.querySelectorAll('.gallery-thumb');
+
+            mainImg.style.opacity = '0.3';
+            mainImg.src = galleryImages[idx];
+            mainImg.onload = () => { mainImg.style.opacity = '1'; };
+
+            if (counter) counter.innerText = `${idx + 1} / ${galleryImages.length}`;
+
+            thumbs.forEach((t, i) => {
+                if (i === idx) {
+                    t.classList.add('active');
+                    t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    t.classList.remove('active');
+                }
+            });
+        }
+
+        // --- Video Logic ---
+        function initProductVideo(videoUrl) {
+            const section = document.getElementById('product-video-section');
+            const video = document.getElementById('product-video');
+            const source = document.getElementById('product-video-source');
+
+            if (videoUrl && videoUrl.trim()) {
+                source.src = videoUrl.trim();
+                video.load();
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
         }
     </script>
 

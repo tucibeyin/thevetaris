@@ -718,6 +718,9 @@
                 // Initialize Video
                 initProductVideo(product.video);
 
+                // Initialize Lightbox
+                initLightbox();
+
                 // Render description as Markdown
                 const descEl = document.getElementById('product-description');
                 descEl.innerHTML = product.description ? marked.parse(product.description) : '';
@@ -840,10 +843,6 @@
             }
         }
 
-            // Initialize Lightbox
-            initLightbox();
-        }
-
         function setGalleryIndex(idx) {
             currentImageIndex = idx;
             const mainImg = document.getElementById('product-image');
@@ -872,7 +871,10 @@
         }
 
         // --- Lightbox Logic ---
+        let lightboxInitialized = false;
         function initLightbox() {
+            if (lightboxInitialized) return;
+            lightboxInitialized = true;
             const wrap = document.getElementById('main-image-wrap');
             const lightbox = document.getElementById('product-lightbox');
             const closeBtn = document.getElementById('lightbox-close');

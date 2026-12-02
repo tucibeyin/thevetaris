@@ -6,6 +6,10 @@ venv/
 .env
 .env.*
 !.env.example
+secrets.env
+deploy/secrets.env
+!deploy/secrets.env.template
+*.pass
 
 # macOS
 .DS_Store

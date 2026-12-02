@@ -1,0 +1,13 @@
+[Unit]
+Description=thevetaris Automated Nightly Local & Offsite (node2) Encrypted Backup
+Documentation=https://github.com/tucibeyin/thevetaris
+After=postgresql.service network-online.target
+Wants=postgresql.service network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/thevetaris-backup-runner.sh
+StandardOutput=journal
+StandardError=journal
+TimeoutSec=600

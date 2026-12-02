@@ -1,0 +1,11 @@
+[Unit]
+Description=thevetaris Nightly Database, Media and Config Backup Timer
+Documentation=https://github.com/tucibeyin/thevetaris
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

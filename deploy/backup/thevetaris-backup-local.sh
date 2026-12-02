@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# thevetaris Local Encrypted Backup (Tier 1 - Hot Vault on nodeT)
+# thevetaris Local Encrypted Backup (Tier 1 - Hot Vault on nodeD)
 # Location: /usr/local/sbin/thevetaris-backup-local.sh
 # Technology: Restic (Content-Defined Chunking - CDC / AES-256 + Poly1305)
 # Scope: PostgreSQL (vetaris SQL) + .env + deploy/secrets.env + public/ + nginx/systemd
@@ -86,7 +86,7 @@ restic backup "${BACKUP_PATHS[@]}" \
     --tag automated \
     --tag thevetaris \
     --tag local_vault \
-    --host nodeT
+    --host nodeD
 
 # 4. Enforce local retention policy
 restic forget \

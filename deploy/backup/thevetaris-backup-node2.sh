@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# thevetaris Offsite Encrypted Backup (Tier 2 - nodeT -> node2 RAID-1 via SFTP)
+# thevetaris Offsite Encrypted Backup (Tier 2 - nodeD -> node2 RAID-1 via SFTP)
 # Location: /usr/local/sbin/thevetaris-backup-node2.sh
 # Technology: Restic over restricted SFTP-only SSH key (AES-256 + Poly1305)
 # Scope: PostgreSQL (vetaris SQL) + .env + deploy/secrets.env + public/ + nginx/systemd
@@ -97,7 +97,7 @@ restic -o "$SFTP_OPT" backup "${BACKUP_PATHS[@]}" \
     --tag automated \
     --tag thevetaris \
     --tag node2_offsite \
-    --host nodeT
+    --host nodeD
 
 # 4. Enforce offsite retention policy on node2 RAID-1
 restic -o "$SFTP_OPT" forget \
